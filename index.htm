@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GATE 2025 CS Performance Report</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c;
+            color: #e2e8f0;
+        }
+        .container {
+            max-width: 1200px;
+        }
+        .chart-container {
+            background-color: #2d3748;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+        }
+        .tooltip {
+            position: absolute;
+            background-color: #4a5568;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .tooltip.active {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="container mx-auto">
+        <header class="text-center mb-10">
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-indigo-400 mb-2">GATE 2025 CS Performance</h1>
+            <p class="text-md text-gray-400">Statistical Analysis from the Official Report</p>
+        </header>
+
+        <!-- Key Metrics Section -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+            <div class="chart-container text-center">
+                <p class="text-sm text-gray-400">Total Registered</p>
+                <p class="text-4xl font-bold text-white mt-2" id="registered-count">207,851</p>
+            </div>
+            <div class="chart-container text-center">
+                <p class="text-sm text-gray-400">Total Appeared</p>
+                <p class="text-4xl font-bold text-white mt-2" id="appeared-count">170,825</p>
+            </div>
+            <div class="chart-container text-center">
+                <p class="text-sm text-gray-400">Total Qualified</p>
+                <p class="text-4xl font-bold text-white mt-2" id="qualified-count">27,518</p>
+            </div>
+            <div class="chart-container text-center">
+                <p class="text-sm text-gray-400">Qualified Percentage</p>
+                <p class="text-4xl font-bold text-white mt-2" id="qualified-percentage">16.11%</p>
+            </div>
+        </section>
+
+        <!-- Dynamic State-wise Analysis Section -->
+        <section class="chart-container mb-10">
+            <h2 class="text-xl font-bold text-white mb-4 text-center">State-wise Performance for CS Paper</h2>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
+                <label for="state-select" class="text-gray-400">Select a State:</label>
+                <select id="state-select" class="p-2 rounded-md bg-gray-700 text-white border border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="AN">Andaman and Nicobar Islands</option>
+                    <option value="AP">Andhra Pradesh</option>
+                    <option value="AR">Arunachal Pradesh</option>
+                    <option value="AS">Assam</option>
+                    <option value="BR">Bihar</option>
+                    <option value="CG">Chhattisgarh</option>
+                    <option value="CH">Chandigarh</option>
+                    <option value="DD">Daman and Diu</option>
+                    <option value="DH">Dadra and Nagar Haveli</option>
+                    <option value="DL">Delhi</option>
+                    <option value="GA">Goa</option>
+                    <option value="GJ">Gujarat</option>
+                    <option value="HP">Himachal Pradesh</option>
+                    <option value="HR">Haryana</option>
+                    <option value="JH">Jharkhand</option>
+                    <option value="JK">Jammu and Kashmir</option>
+                    <option value="KA">Karnataka</option>
+                    <option value="KL">Kerala</option>
+                    <option value="LA">Ladakh</option>
+                    <option value="LD">Lakshadweep</option>
+                    <option value="MH">Maharashtra</option>
+                    <option value="ML">Meghalaya</option>
+                    <option value="MN">Manipur</option>
+                    <option value="MP">Madhya Pradesh</option>
+                    <option value="MZ">Mizoram</option>
+                    <option value="NL">Nagaland</option>
+                    <option value="OR">Odisha</option>
+                    <option value="PB">Punjab</option>
+                    <option value="PY">Puducherry</option>
+                    <option value="RJ">Rajasthan</option>
+                    <option value="SK">Sikkim</option>
+                    <option value="TN">Tamil Nadu</option>
+                    <option value="TR">Tripura</option>
+                    <option value="TS">Telangana</option>
+                    <option value="UK">Uttarakhand</option>
+                    <option value="UP">Uttar Pradesh</option>
+                    <option value="WB">West Bengal</option>
+                    <option value="XX">Other / Foreign</option>
+                </select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-center">
+                <div class="bg-gray-700 p-4 rounded-md">
+                    <p class="text-sm text-gray-400">Registered</p>
+                    <p class="text-2xl font-bold mt-1" id="state-registered"></p>
+                </div>
+                <div class="bg-gray-700 p-4 rounded-md">
+                    <p class="text-sm text-gray-400">Appeared</p>
+                    <p class="text-2xl font-bold mt-1" id="state-appeared"></p>
+                </div>
+                <div class="bg-gray-700 p-4 rounded-md">
+                    <p class="text-sm text-gray-400">Qualified</p>
+                    <p class="text-2xl font-bold mt-1" id="state-qualified"></p>
+                </div>
+                <div class="bg-gray-700 p-4 rounded-md col-span-1 sm:col-span-2 lg:col-span-3">
+                    <p class="text-sm text-gray-400">State-wise Percentage Analysis</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-2">
+                        <div class="p-2">
+                            <p class="text-xs text-gray-400">Share of Total Registrations</p>
+                            <p class="text-xl font-bold mt-1" id="state-registered-perc"></p>
+                        </div>
+                        <div class="p-2">
+                            <p class="text-xs text-gray-400">Appeared Percentage</p>
+                            <p class="text-xl font-bold mt-1" id="state-appeared-perc"></p>
+                        </div>
+                        <div class="p-2">
+                            <p class="text-xs text-gray-400">Qualified Percentage</p>
+                            <p class="text-xl font-bold mt-1" id="state-qualified-perc"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="border-gray-600 mb-10">
+
+        <!-- Charts Section -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+            <!-- Overall Participation Donut Chart -->
+            <div class="chart-container flex flex-col items-center">
+                <h2 class="text-xl font-bold text-white mb-4">Overall Participation and Qualification</h2>
+                <div id="donut-chart" class="w-full h-80"></div>
+                <p class="text-center text-gray-400 text-sm mt-4">
+                    The chart above illustrates the proportion of registered candidates who appeared for the exam, and the share of appeared candidates who successfully qualified. A significant portion of registered candidates did not appear for the exam.
+                </p>
+            </div>
+            
+            <!-- Interactive Marks Distribution Chart -->
+            <div class="chart-container flex flex-col items-center">
+                <h2 class="text-xl font-bold text-white mb-4">Marks Distribution of Appeared Candidates</h2>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
+                    <label for="marks-slider-min" class="text-gray-400 w-20">Min Marks:</label>
+                    <input type="range" id="marks-slider-min" min="0" max="90" value="0" step="10" class="w-full accent-indigo-500">
+                    <span id="min-marks-value" class="text-lg font-bold text-white">0</span>
+                </div>
+                <div id="interactive-marks-chart" class="w-full h-96"></div>
+                <p class="text-center text-gray-400 text-sm mt-4">
+                    Use the slider above to dynamically adjust the minimum marks range and focus on specific score brackets. The chart will update in real-time to show the number of candidates who appeared in that range.
+                </p>
+            </div>
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+            <!-- Category-wise Qualified Bar Chart -->
+            <div class="chart-container flex flex-col items-center">
+                <h2 class="text-xl font-bold text-white mb-4">Qualified Candidates by Category</h2>
+                <div id="category-bar-chart" class="w-full h-80"></div>
+                <p class="text-center text-gray-400 text-sm mt-4">
+                    A look at the number of qualified candidates across different reservation categories. The **General** category has the highest number of qualified candidates, but other categories also show a substantial number of qualified students.
+                </p>
+            </div>
+            
+            <!-- Gender-wise Bar Chart -->
+            <div class="chart-container flex flex-col items-center">
+                <h2 class="text-xl font-bold text-white mb-4">Qualified Candidates by Gender</h2>
+                <div id="gender-bar-chart" class="w-full h-80"></div>
+                <p class="text-center text-gray-400 text-sm mt-4">
+                    This chart breaks down the qualified candidates by gender, highlighting a significant gender disparity with a much higher number of qualified male candidates compared to female candidates.
+                </p>
+            </div>
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+            <!-- Key Scores and Marks -->
+            <div class="chart-container flex flex-col items-center justify-center text-center">
+                <h2 class="text-xl font-bold text-white mb-4">Key Scores & Marks</h2>
+                <div class="flex flex-col sm:flex-row gap-4 w-full">
+                    <div class="bg-gray-700 p-4 rounded-md flex-1">
+                        <p class="text-sm text-gray-400">Max Marks</p>
+                        <p class="text-2xl font-bold mt-1">100</p>
+                    </div>
+                    <div class="bg-gray-700 p-4 rounded-md flex-1">
+                        <p class="text-sm text-gray-400">Min Marks</p>
+                        <p class="text-2xl font-bold mt-1">-18.08</p>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-4 mt-4 w-full">
+                    <div class="bg-gray-700 p-4 rounded-md flex-1">
+                        <p class="text-sm text-gray-400">Max Score</p>
+                        <p class="text-2xl font-bold mt-1">1000</p>
+                    </div>
+                    <div class="bg-gray-700 p-4 rounded-md flex-1">
+                        <p class="text-sm text-gray-400">Min Score</p>
+                        <p class="text-2xl font-bold mt-1">-131</p>
+                    </div>
+                </div>
+                <p class="text-center text-gray-400 text-sm mt-4">
+                    This data highlights the scoring range for all appeared candidates in the CS paper.
+                </p>
+            </div>
+        </section>
+
+        <hr class="border-gray-600 mb-10">
+
+        <!-- Year-over-Year Trend Analysis Section -->
+        <section class="chart-container mb-10">
+            <h2 class="text-2xl font-bold text-white mb-6 text-center">Year-over-Year Trend Analysis (CS Paper)</h2>
+            <div id="trend-line-chart" class="w-full h-96"></div>
+            <p class="text-center text-gray-400 text-sm mt-4">
+                This chart visualizes the growth in registrations, appearances, and qualifications for the GATE CS paper from 2023 to 2025. It clearly shows a significant and steady upward trend in all three metrics.
+            </p>
+        </section>
+        
+        <!-- Marks Distribution Trend -->
+        <hr class="border-gray-600 mb-10">
+        <section class="chart-container mb-10">
+            <h2 class="text-2xl font-bold text-white mb-6 text-center">Marks Distribution Trend (2023-2025)</h2>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
+                <label for="trend-slider-min" class="text-gray-400 w-20">Min Marks:</label>
+                <input type="range" id="trend-slider-min" min="0" max="90" value="0" step="10" class="w-full accent-indigo-500">
+                <span id="trend-min-marks-value" class="text-lg font-bold text-white">0</span>
+            </div>
+            <div id="marks-trend-chart" class="w-full h-96"></div>
+            <p class="text-center text-gray-400 text-sm mt-4">
+                This line chart shows the number of appeared candidates in different mark ranges for the last three years, highlighting a consistent trend of most candidates scoring below 20 marks, while the number of high-scorers (above 60 marks) is relatively low but growing.
+            </p>
+        </section>
+        
+        <!-- New State-wise Graphs -->
+        <hr class="border-gray-600 mb-10">
+        <section class="mb-10">
+            <h2 class="text-2xl font-bold text-white mb-6 text-center">In-Depth State-wise Analysis</h2>
+
+            <!-- State's Share of Total Registered -->
+            <div class="chart-container mb-8">
+                <h3 class="text-xl font-bold text-white mb-4 text-center">State's Share of Total GATE Registrations</h3>
+                <div id="state-registered-share-chart" class="w-full h-96"></div>
+                <p class="text-center text-gray-400 text-sm mt-4">
+                    This graph visualizes the percentage of total GATE registrations from each state. States with larger populations and more technical institutions, such as Uttar Pradesh and Maharashtra, naturally have a larger share.
+                </p>
+            </div>
+
+            <!-- Appeared Percentage by State (Descending Order) -->
+            <div class="chart-container mb-8">
+                <h3 class="text-xl font-bold text-white mb-4 text-center">Appeared Percentage by State (CS Paper)</h3>
+                <div id="state-appeared-perc-chart" class="w-full h-96"></div>
+                <p class="text-center text-gray-400 text-sm mt-4">
+                    This chart shows the percentage of registered candidates from each state who appeared for the CS paper, sorted from highest to lowest. A high percentage may indicate stronger candidate commitment or better local preparation infrastructure.
+                </p>
+            </div>
+            
+            <!-- Qualified Percentage by State (Descending Order) -->
+            <div class="chart-container">
+                <h3 class="text-xl font-bold text-white mb-4 text-center">Qualified Percentage by State (CS Paper)</h3>
+                <div id="state-qualified-perc-chart" class="w-full h-96"></div>
+                <p class="text-center text-gray-400 text-sm mt-4">
+                    This graph presents the qualified percentage among appeared candidates for each state, sorted in descending order. This provides a clear picture of the state-wise success rate for the GATE CS paper.
+                </p>
+            </div>
+        </section>
+
+        <footer class="text-center text-gray-500 mt-10">
+            <p>&copy; 2025 GATE Report Infographic. All data is sourced from the official GATE 2025 Statistical and Performance Report.</p>
+        </footer>
+    </div>
+    
+    <script>
+        // Data from the provided PDF for the CS paper and overall GATE
+        const data = {
+            registered: 207851,
+            appeared: 170825,
+            qualified: 27518,
+            total_registered_all_papers: 936019,
+            total_appeared_all_papers: 747319,
+            category: [
+                { category: 'GEN', count: 11503 },
+                { category: 'GEN-EWS', count: 3213 },
+                { category: 'OBC-NCL', count: 8421 },
+                { category: 'SC', count: 3492 },
+                { category: 'ST', count: 889 }
+            ],
+            gender: [
+                { gender: 'Male', count: 22076 },
+                { gender: 'Female', count: 5440 },
+                { gender: 'Other', count: 2 }
+            ],
+            marksAppeared: [
+                { range: '<0', count: 12894, min: -100, max: 0 },
+                { range: '0-10', count: 57356, min: 0, max: 10 },
+                { range: '10-20', count: 54496, min: 10, max: 20 },
+                { range: '20-30', count: 25594, min: 20, max: 30 },
+                { range: '30-40', count: 11038, min: 30, max: 40 },
+                { range: '40-50', count: 5060, min: 40, max: 50 },
+                { range: '50-60', count: 2536, min: 50, max: 60 },
+                { range: '60-70', count: 1305, min: 60, max: 70 },
+                { range: '70-80', count: 424, min: 70, max: 80 },
+                { range: '80-90', count: 114, min: 80, max: 90 },
+                { range: '90-100', count: 8, min: 90, max: 100 }
+            ],
+            states: {
+                "AN": { registered: 181, appeared: 136, qualified: 23, fullName: 'Andaman and Nicobar Islands' },
+                "AP": { registered: 59785, appeared: 51032, qualified: 9550, fullName: 'Andhra Pradesh' },
+                "AR": { registered: 881, appeared: 573, qualified: 111, fullName: 'Arunachal Pradesh' },
+                "AS": { registered: 9020, appeared: 7018, qualified: 1362, fullName: 'Assam' },
+                "BR": { registered: 46147, appeared: 36655, qualified: 9339, fullName: 'Bihar' },
+                "CG": { registered: 10643, appeared: 8825, qualified: 2156, fullName: 'Chhattisgarh' },
+                "CH": { registered: 685, appeared: 488, qualified: 140, fullName: 'Chandigarh' },
+                "DD": { registered: 111, appeared: 97, qualified: 15, fullName: 'Daman and Diu' },
+                "DH": { registered: 186, appeared: 157, qualified: 30, fullName: 'Dadra and Nagar Haveli' },
+                "DL": { registered: 11729, appeared: 8698, qualified: 2497, fullName: 'Delhi' },
+                "GA": { registered: 811, appeared: 644, qualified: 125, fullName: 'Goa' },
+                "GJ": { registered: 19522, appeared: 16363, qualified: 3537, fullName: 'Gujarat' },
+                "HP": { registered: 5825, appeared: 4564, qualified: 952, fullName: 'Himachal Pradesh' },
+                "HR": { registered: 12517, appeared: 9083, qualified: 2585, fullName: 'Haryana' },
+                "JH": { registered: 13879, appeared: 10874, qualified: 2549, fullName: 'Jharkhand' },
+                "JK": { registered: 4871, appeared: 3716, qualified: 757, fullName: 'Jammu and Kashmir' },
+                "KA": { registered: 20613, appeared: 15912, qualified: 2557, fullName: 'Karnataka' },
+                "KL": { registered: 20928, appeared: 16735, qualified: 3464, fullName: 'Kerala' },
+                "LA": { registered: 389, appeared: 299, qualified: 69, fullName: 'Ladakh' },
+                "LD": { registered: 18, appeared: 12, qualified: 3, fullName: 'Lakshadweep' },
+                "MH": { registered: 74521, appeared: 62952, qualified: 8399, fullName: 'Maharashtra' },
+                "ML": { registered: 756, appeared: 565, qualified: 97, fullName: 'Meghalaya' },
+                "MN": { registered: 1494, appeared: 1227, qualified: 170, fullName: 'Manipur' },
+                "MP": { registered: 26990, appeared: 21542, qualified: 5252, fullName: 'Madhya Pradesh' },
+                "MZ": { registered: 316, appeared: 228, qualified: 42, fullName: 'Mizoram' },
+                "NL": { registered: 533, appeared: 408, qualified: 72, fullName: 'Nagaland' },
+                "OR": { registered: 22085, appeared: 17840, qualified: 3733, fullName: 'Odisha' },
+                "PB": { registered: 5454, appeared: 3912, qualified: 892, fullName: 'Punjab' },
+                "PY": { registered: 1084, appeared: 924, qualified: 122, fullName: 'Puducherry' },
+                "RJ": { registered: 21853, appeared: 16491, qualified: 5563, fullName: 'Rajasthan' },
+                "SK": { registered: 206, appeared: 147, qualified: 25, fullName: 'Sikkim' },
+                "TN": { registered: 31476, appeared: 25241, qualified: 3752, fullName: 'Tamil Nadu' },
+                "TR": { registered: 1679, appeared: 1337, qualified: 212, fullName: 'Tripura' },
+                "TS": { registered: 40448, appeared: 33922, qualified: 6193, fullName: 'Telangana' },
+                "UK": { registered: 8313, appeared: 6325, qualified: 1793, fullName: 'Uttarakhand' },
+                "UP": { registered: 76571, appeared: 57739, qualified: 12051, fullName: 'Uttar Pradesh' },
+                "WB": { registered: 38095, appeared: 30564, qualified: 8724, fullName: 'West Bengal' },
+                "XX": { registered: 304, appeared: 203, qualified: 22, fullName: 'Other / Foreign' }
+            }
+        };
+
+        // Trend data for CS from 2023-2025
+        const trendData = [
+            { year: 2023, registered: 99555, appeared: 75679, qualified: 14797 },
+            { year: 2024, registered: 152652, appeared: 123967, qualified: 21949 },
+            { year: 2025, registered: 207851, appeared: 170825, qualified: 27518 }
+        ];
+        
+        // Marks distribution data for appeared candidates from 2023-2025
+        const marksTrendData = [
+            { year: 2023, range: '<0', count: 1356, min: -100, max: 0 },
+            { year: 2023, range: '0-10', count: 14797, min: 0, max: 10 },
+            { year: 2023, range: '10-20', count: 27091, min: 10, max: 20 },
+            { year: 2023, range: '20-30', count: 18895, min: 20, max: 30 },
+            { year: 2023, range: '30-40', count: 8315, min: 30, max: 40 },
+            { year: 2023, range: '40-50', count: 3184, min: 40, max: 50 },
+            { year: 2023, range: '50-60', count: 1353, min: 50, max: 60 },
+            { year: 2023, range: '60-70', count: 495, min: 60, max: 70 },
+            { year: 2023, range: '70-80', count: 150, min: 70, max: 80 },
+            { year: 2023, range: '80-90', count: 40, min: 80, max: 90 },
+            { year: 2023, range: '90-100', count: 3, min: 90, max: 100 },
+            { year: 2024, range: '<0', count: 6219, min: -100, max: 0 },
+            { year: 2024, range: '0-10', count: 46197, min: 0, max: 10 },
+            { year: 2024, range: '10-20', count: 38416, min: 10, max: 20 },
+            { year: 2024, range: '20-30', count: 18573, min: 20, max: 30 },
+            { year: 2024, range: '30-40', count: 8337, min: 30, max: 40 },
+            { year: 2024, range: '40-50', count: 3609, min: 40, max: 50 },
+            { year: 2024, range: '50-60', count: 1695, min: 50, max: 60 },
+            { year: 2024, range: '60-70', count: 686, min: 60, max: 70 },
+            { year: 2024, range: '70-80', count: 205, min: 70, max: 80 },
+            { year: 2024, range: '80-90', count: 29, min: 80, max: 90 },
+            { year: 2024, range: '90-100', count: 1, min: 90, max: 100 },
+            { year: 2025, range: '<0', count: 12894, min: -100, max: 0 },
+            { year: 2025, range: '0-10', count: 57356, min: 0, max: 10 },
+            { year: 2025, range: '10-20', count: 54496, min: 10, max: 20 },
+            { year: 2025, range: '20-30', count: 25594, min: 20, max: 30 },
+            { year: 2025, range: '30-40', count: 11038, min: 30, max: 40 },
+            { year: 2025, range: '40-50', count: 5060, min: 40, max: 50 },
+            { year: 2025, range: '50-60', count: 2536, min: 50, max: 60 },
+            { year: 2025, range: '60-70', count: 1305, min: 60, max: 70 },
+            { year: 2025, range: '70-80', count: 424, min: 70, max: 80 },
+            { year: 2025, range: '80-90', count: 114, min: 80, max: 90 },
+            { year: 2025, range: '90-100', count: 8, min: 90, max: 100 }
+        ];
+        
+        // Data for the interactive chart
+        const interactiveMarksData = data.marksAppeared.filter(d => d.min >= 0);
+        
+        // Calculate participation and qualification data
+        const participationData = [
+            { label: 'Qualified', value: data.qualified },
+            { label: 'Appeared but Not Qualified', value: data.appeared - data.qualified },
+            { label: 'Did Not Appear', value: data.registered - data.appeared }
+        ];
+
+        // Prepare data for new state-wise percentage charts
+        const stateKeys = Object.keys(data.states);
+        const stateRegisteredShare = stateKeys.map(key => ({
+            state: key,
+            value: (data.states[key].registered / data.total_registered_all_papers) * 100,
+            count: data.states[key].registered,
+            fullName: data.states[key].fullName
+        }));
+        
+        const stateAppearedPerc = stateKeys.map(key => ({
+            state: key,
+            value: (data.states[key].appeared / data.states[key].registered) * 100,
+            fullName: data.states[key].fullName
+        })).sort((a, b) => b.value - a.value);
+
+        const stateQualifiedPerc = stateKeys.map(key => ({
+            state: key,
+            value: (data.states[key].qualified / data.states[key].appeared) * 100,
+            fullName: data.states[key].fullName
+        })).sort((a, b) => b.value - a.value);
+
+        // Function to create a tooltip
+        function createTooltip(id) {
+            const tooltip = d3.select("body").append("div")
+                .attr("class", "tooltip")
+                .attr("id", id);
+            return tooltip;
+        }
+
+        const tooltip = createTooltip('chart-tooltip');
+        
+        // Donut Chart for Overall Participation
+        function createDonutChart(data, elementId) {
+            const width = d3.select(`#${elementId}`).node().clientWidth;
+            const height = d3.select(`#${elementId}`).node().clientHeight;
+            const radius = Math.min(width, height) / 2;
+
+            const color = d3.scaleOrdinal()
+                .domain(data.map(d => d.label))
+                .range(['#48bb78', '#ecc94b', '#e53e3e']);
+
+            const pie = d3.pie()
+                .value(d => d.value);
+
+            const arc = d3.arc()
+                .innerRadius(radius * 0.6)
+                .outerRadius(radius * 0.9);
+
+            const svg = d3.select(`#${elementId}`)
+                .append("svg")
+                .attr("width", width)
+                .attr("height", height)
+                .append("g")
+                .attr("transform", `translate(${width / 2},${height / 2})`);
+
+            const g = svg.selectAll(".arc")
+                .data(pie(data))
+                .enter().append("g")
+                .attr("class", "arc");
+
+            g.append("path")
+                .attr("d", arc)
+                .style("fill", d => color(d.data.label))
+                .style("transition", "fill 0.2s ease")
+                .on("mouseover", (event, d) => {
+                    d3.select(event.currentTarget).style("fill", d3.rgb(color(d.data.label)).brighter(0.5));
+                    tooltip.style("opacity", 1)
+                        .html(`<strong>${d.data.label}</strong><br>${d.data.value.toLocaleString()}`);
+                })
+                .on("mousemove", (event) => {
+                    tooltip.style("left", (event.pageX + 10) + "px")
+                        .style("top", (event.pageY - 20) + "px");
+                })
+                .on("mouseout", (event, d) => {
+                    d3.select(event.currentTarget).style("fill", color(d.data.label));
+                    tooltip.style("opacity", 0);
+                });
+
+            // Add text labels inside the chart
+            g.append("text")
+                .attr("transform", d => `translate(${arc.centroid(d)})`)
+                .attr("dy", "0.35em")
+                .attr("text-anchor", "middle")
+                .attr("class", "text-sm font-semibold")
+                .style("fill", "white")
+                .text(d => {
+                    if (d.data.value / d3.sum(data, d => d.value) > 0.05) { // Only show labels for slices > 5%
+                        return `${(d.data.value / d3.sum(data, d => d.value) * 100).toFixed(1)}%`;
+                    }
+                    return '';
+                });
+        }
+
+        // Bar Chart for Categories and Gender
+        function createBarChart(data, elementId, key, label) {
+            const margin = {top: 20, right: 30, bottom: 60, left: 60};
+            const width = d3.select(`#${elementId}`).node().clientWidth - margin.left - margin.right;
+            const height = d3.select(`#${elementId}`).node().clientHeight - margin.top - margin.bottom;
+
+            const x = d3.scaleBand()
+                .domain(data.map(d => d[key]))
+                .range([0, width])
+                .padding(0.1);
+
+            const y = d3.scaleLinear()
+                .domain([0, d3.max(data, d => d.count) * 1.1])
+                .nice()
+                .range([height, 0]);
+
+            const svg = d3.select(`#${elementId}`)
+                .append("svg")
+                .attr("width", width + margin.left + margin.right)
+                .attr("height", height + margin.top + margin.bottom)
+                .append("g")
+                .attr("transform", `translate(${margin.left},${margin.top})`);
+
+            // X axis
+            svg.append("g")
+                .attr("transform", `translate(0,${height})`)
+                .call(d3.axisBottom(x).tickSizeOuter(0))
+                .selectAll("text")
+                .style("fill", "#a0aec0")
+                .style("font-size", "0.875rem");
+
+            // Y axis
+            svg.append("g")
+                .call(d3.axisLeft(y).tickFormat(d3.format(".2s")))
+                .selectAll("text")
+                .style("fill", "#a0aec0")
+                .style("font-size", "0.875rem");
+
+            // Bars
+            svg.selectAll(".bar")
+                .data(data)
+                .enter().append("rect")
+                .attr("class", "bar")
+                .attr("x", d => x(d[key]))
+                .attr("y", d => y(d.count))
+                .attr("width", x.bandwidth())
+                .attr("height", d => height - y(d.count))
+                .attr("fill", "#667eea")
+                .style("transition", "fill 0.2s ease")
+                .on("mouseover", (event, d) => {
+                    d3.select(event.currentTarget).attr("fill", d3.rgb("#667eea").brighter(0.5));
+                    tooltip.style("opacity", 1)
+                        .html(`<strong>${d[label]}</strong><br>Count: ${d.count.toLocaleString()}`);
+                })
+                .on("mousemove", (event) => {
+                    tooltip.style("left", (event.pageX + 10) + "px")
+                        .style("top", (event.pageY - 20) + "px");
+                })
+                .on("mouseout", (event) => {
+                    d3.select(event.currentTarget).attr("fill", "#667eea");
+                    tooltip.style("opacity", 0);
+                });
+        }
+        
+        // Bar chart for state percentages
+        function createPercentageBarChart(data, elementId, label) {
+            const margin = {top: 20, right: 30, bottom: 60, left: 60};
+            const width = d3.select(`#${elementId}`).node().clientWidth - margin.left - margin.right;
+            const height = d3.select(`#${elementId}`).node().clientHeight - margin.top - margin.bottom;
+
+            const x = d3.scaleBand()
+                .domain(data.map(d => d.state))
+                .range([0, width])
+                .padding(0.1);
+            
+            const y = d3.scaleLinear()
+                .domain([0, d3.max(data, d => d.value) * 1.1])
+                .nice()
+                .range([height, 0]);
+            
+            const color = d3.scaleOrdinal(d3.schemePaired);
+
+            const svg = d3.select(`#${elementId}`)
+                .append("svg")
+                .attr("width", width + margin.left + margin.right)
+                .attr("height", height + margin.top + margin.bottom)
+                .append("g")
+                .attr("transform", `translate(${margin.left},${margin.top})`);
+
+            // X axis
+            svg.append("g")
+                .attr("transform", `translate(0,${height})`)
+                .call(d3.axisBottom(x).tickSizeOuter(0))
+                .selectAll("text")
+                .style("fill", "#a0aec0")
+                .style("font-size", "0.875rem")
+                .attr("transform", "rotate(-45)")
+                .style("text-anchor", "end");
+
+            // Y axis
+            svg.append("g")
+                .call(d3.axisLeft(y).tickFormat(d => d + "%"))
+                .selectAll("text")
+                .style("fill", "#a0aec0")
+                .style("font-size", "0.875rem");
+
+            // Bars
+            svg.selectAll(".bar")
+                .data(data)
+                .enter().append("rect")
+                .attr("class", "bar")
+                .attr("x", d => x(d.state))
+                .attr("y", d => y(d.value))
+                .attr("width", x.bandwidth())
+                .attr("height", d => height - y(d.value))
+                .attr("fill", (d, i) => color(i))
+                .style("transition", "fill 0.2s ease")
+                .on("mouseover", (event, d) => {
+                    d3.select(event.currentTarget).attr("fill", d3.rgb(color(data.indexOf(d))).brighter(0.5));
+                    tooltip.style("opacity", 1)
+                        .html(`<strong>${d.fullName}</strong><br>${label}: ${d.value.toFixed(2)}%`);
+                })
+                .on("mousemove", (event) => {
+                    tooltip.style("left", (event.pageX + 10) + "px")
+                        .style("top", (event.pageY - 20) + "px");
+                })
+                .on("mouseout", (event, d) => {
+                    d3.select(event.currentTarget).attr("fill", color(data.indexOf(d)));
+                    tooltip.style("opacity", 0);
+                });
+        }
+
+        // Bar chart for state registrations
+        function createRegisteredBarChart(data, elementId, label) {
+            const margin = {top: 20, right: 30, bottom: 60, left: 60};
+            const width = d3.select(`#${elementId}`).node().clientWidth - margin.left - margin.right;
+            const height = d3.select(`#${elementId}`).node().clientHeight - margin.top - margin.bottom;
+
+            const x = d3.scaleBand()
+                .domain(data.map(d => d.state))
+                .range([0, width])
+                .padding(0.1);
+            
+            const y = d3.scaleLinear()
+                .domain([0, d3.max(data, d => d.count) * 1.1])
+                .nice()
+                .range([height, 0]);
+            
+            const color = d3.scaleOrdinal(d3.schemePaired);
+
+            const svg = d3.select(`#${elementId}`)
+                .append("svg")
+                .attr("width", width + margin.left + margin.right)
+                .attr("height", height + margin.top + margin.bottom)
+                .append("g")
+                .attr("transform", `translate(${margin.left},${margin.top})`);
+
+            // X axis
+            svg.append("g")
+                .attr("transform", `translate(0,${height})`)
+                .call(d3.axisBottom(x).tickSizeOuter(0))
+                .selectAll("text")
+                .style("fill", "#a0aec0")
+                .style("font-size", "0.875rem")
+                .attr("transform", "rotate(-45)")
+                .style("text-anchor", "end");
+
+            // Y axis
+            svg.append("g")
+                .call(d3.axisLeft(y).tickFormat(d3.format(".2s")))
+                .selectAll("text")
+                .style("fill", "#a0aec0")
+                .style("font-size", "0.875rem");
+
+            // Bars
+            svg.selectAll(".bar")
+                .data(data)
+                .enter().append("rect")
+                .attr("class", "bar")
+                .attr("x", d => x(d.state))
+                .attr("y", d => y(d.count))
+                .attr("width", x.bandwidth())
+                .attr("height", d => height - y(d.count))
+                .attr("fill", (d, i) => color(i))
+                .style("transition", "fill 0.2s ease")
+                .on("mouseover", (event, d) => {
+                    d3.select(event.currentTarget).attr("fill", d3.rgb(color(data.indexOf(d))).brighter(0.5));
+                    tooltip.style("opacity", 1)
+                        .html(`<strong>${d.fullName}</strong><br>${label}: ${d.count.toLocaleString()}`);
+                })
+                .on("mousemove", (event) => {
+                    tooltip.style("left", (event.pageX + 10) + "px")
+                        .style("top", (event.pageY - 20) + "px");
+                })
+                .on("mouseout", (event, d) => {
+                    d3.select(event.currentTarget).attr("fill", color(data.indexOf(d)));
+                    tooltip.style("opacity", 0);
+                });
+        }
+        
+        // Line chart for year-over-year trends
+        function createTrendLineChart(data, elementId) {
+            const margin = {top: 20, right: 80, bottom: 40, left: 80};
+            const width = d3.select(`#${elementId}`).node().clientWidth - margin.left - margin.right;
+            const height = d3.select(`#${elementId}`).node().clientHeight - margin.top - margin.bottom;
+
+            const svg = d3.select(`#${elementId}`)
+                .append("svg")
+                .attr("width", width + margin.left + margin.right)
+                .attr("height", height + margin.top + margin.bottom)
+                .append("g")
+                .attr("transform", `translate(${margin.left},${margin.top})`);
+            
+            const x = d3.scalePoint()
+                .domain(data.map(d => d.year))
+                .range([0, width])
+                .padding(0.5);
+
+            const y = d3.scaleLinear()
+                .domain([0, d3.max(data, d => d.registered) * 1.1])
+                .nice()
+                .range([height, 0]);
+
+            const z = d3.scaleOrdinal()
+                .domain(['registered', 'appeared', 'qualified'])
+                .range(['#e53e3e', '#ecc94b', '#48bb78']);
+
+            // X axis
+            svg.append("g")
+                .attr("transform", `translate(0,${height})`)
+                .call(d3.axisBottom(x).tickFormat(d3.format("d")))
+                .selectAll("text")
+                .style("fill", "#a0aec0")
+                .style("font-size", "0.875rem");
+
+            // Y axis
+            svg.append("g")
+                .call(d3.axisLeft(y).tickFormat(d3.format(".2s")))
+                .selectAll("text")
+                .style("fill", "#a0aec0")
+                .style("font-size", "0.875rem");
+
+            const line = (metric) => d3.line()
+                .x(d => x(d.year))
+                .y(d => y(d[metric]))
+                .curve(d3.curveMonotoneX);
+
+            // Lines
+            ['registered', 'appeared', 'qualified'].forEach(metric => {
+                svg.append("path")
+                    .datum(data)
+                    .attr("fill", "none")
+                    .attr("stroke", z(metric))
+                    .attr("stroke-width", 2)
+                    .attr("d", line(metric));
+                
+                // Circles and tooltips
+                svg.selectAll(`.dot-${metric}`)
+                    .data(data)
+                    .enter().append("circle")
+                    .attr("class", `dot-${metric}`)
+                    .attr("cx", d => x(d.year))
+                    .attr("cy", d => y(d[metric]))
+                    .attr("r", 5)
+                    .attr("fill", z(metric))
+                    .style("cursor", "pointer")
+                    .on("mouseover", (event, d) => {
+                        tooltip.style("opacity", 1).html(`
+                            <strong>${d.year}</strong><br>
+                            Registered: ${d.registered.toLocaleString()}<br>
+                            Appeared: ${d.appeared.toLocaleString()}<br>
+                            Qualified: ${d.qualified.toLocaleString()}
+                        `);
+                    })
+                    .on("mousemove", (event) => {
+                        tooltip.style("left", (event.pageX + 10) + "px")
+                               .style("top", (event.pageY - 20) + "px");
+                    })
+                    .on("mouseout", () => {
+                        tooltip.style("opacity", 0);
+                    });
+            });
+
+            // Legend
+            const legend = svg.append("g")
+                .attr("font-family", "Inter")
+                .attr("font-size", 10)
+                .attr("text-anchor", "end")
+                .selectAll("g")
+                .data(['Registered', 'Appeared', 'Qualified'])
+                .enter().append("g")
+                .attr("transform", (d, i) => `translate(0, ${i * 20})`);
+
+            legend.append("rect")
+                .attr("x", width - 19)
+                .attr("width", 19)
+                .attr("height", 19)
+                .attr("fill", d => {
+                    const metric = d.toLowerCase();
+                    if (metric === 'registered') return '#e53e3e';
+                    if (metric === 'appeared') return '#ecc94b';
+                    if (metric === 'qualified') return '#48bb78';
+                });
+
+            legend.append("text")
+                .attr("x", width - 24)
+                .attr("y", 9.5)
+                .attr("dy", "0.32em")
+                .style("fill", "#e2e8f0")
+                .text(d => d);
+        }
+        
+        // Marks Trend Line Chart with slider
+        function createInteractiveMarksTrendChart(data, elementId, minVal) {
+            d3.select(`#${elementId}`).selectAll("*").remove(); // Clear previous chart
+            
+            const filteredData = data.filter(d => d.min >= minVal);
+            
+            if (filteredData.length === 0) {
+                d3.select(`#${elementId}`).append("div")
+                    .attr("class", "flex items-center justify-center h-full")
+                    .html("<p class='text-gray-400'>No data available for this range.</p>");
+                return;
+            }
+
+            const margin = {top: 20, right: 120, bottom: 40, left: 60};
+            const width = d3.select(`#${elementId}`).node().clientWidth - margin.left - margin.right;
+            const height = d3.select(`#${elementId}`).node().clientHeight - margin.top - margin.bottom;
+
+            const svg = d3.select(`#${elementId}`)
+                .append("svg")
+                .attr("width", width + margin.left + margin.right)
+                .attr("height", height + margin.top + margin.bottom)
+                .append("g")
+                .attr("transform", `translate(${margin.left},${margin.top})`);
+            
+            const years = Array.from(new Set(filteredData.map(d => d.year)));
+            const markRanges = Array.from(new Set(filteredData.map(d => d.range)));
+
+            const x = d3.scalePoint()
+                .domain(years)
+                .range([0, width])
+                .padding(0.5);
+            
+            const y = d3.scaleLinear()
+                .domain([0, d3.max(filteredData, d => d.count) * 1.1])
+                .nice()
+                .range([height, 0]);
+
+            const z = d3.scaleOrdinal(d3.schemeCategory10)
+                .domain(markRanges);
+
+            // X axis
+            svg.append("g")
+                .attr("transform", `translate(0,${height})`)
+                .call(d3.axisBottom(x).tickFormat(d3.format("d")))
+                .selectAll("text")
+                .style("fill", "#a0aec0")
+                .style("font-size", "0.875rem");
+            
+            // Y axis
+            svg.append("g")
+                .call(d3.axisLeft(y).tickFormat(d3.format(".2s")))
+                .selectAll("text")
+                .style("fill", "#a0aec0")
+                .style("font-size", "0.875rem");
+            
+            const groupedData = d3.group(filteredData, d => d.range);
+            
+            const line = d3.line()
+                .x(d => x(d.year))
+                .y(d => y(d.count))
+                .curve(d3.curveMonotoneX);
+
+            svg.selectAll(".line")
+                .data(Array.from(groupedData))
+                .enter()
+                .append("path")
+                .attr("fill", "none")
+                .attr("stroke", d => z(d[0]))
+                .attr("stroke-width", 2)
+                .attr("d", d => line(d[1]));
+            
+            svg.selectAll(".dot")
+                .data(filteredData)
+                .enter()
+                .append("circle")
+                .attr("cx", d => x(d.year))
+                .attr("cy", d => y(d.count))
+                .attr("r", 5)
+                .attr("fill", d => z(d.range))
+                .style("cursor", "pointer")
+                .on("mouseover", (event, d) => {
+                    tooltip.style("opacity", 1).html(`
+                        <strong>${d.year}</strong><br>
+                        Marks: ${d.range}<br>
+                        Count: ${d.count.toLocaleString()}
+                    `);
+                })
+                .on("mousemove", (event) => {
+                    tooltip.style("left", (event.pageX + 10) + "px")
+                           .style("top", (event.pageY - 20) + "px");
+                })
+                .on("mouseout", () => {
+                    tooltip.style("opacity", 0);
+                });
+
+            // Legend for marks trend chart
+            const legend = svg.append("g")
+                .attr("font-family", "Inter")
+                .attr("font-size", 10)
+                .attr("text-anchor", "start")
+                .attr("transform", `translate(${width + 20}, 0)`)
+                .selectAll("g")
+                .data(markRanges)
+                .enter().append("g")
+                .attr("transform", (d, i) => `translate(0, ${i * 20})`);
+
+            legend.append("rect")
+                .attr("width", 19)
+                .attr("height", 19)
+                .attr("fill", d => z(d));
+
+            legend.append("text")
+                .attr("x", 24)
+                .attr("y", 9.5)
+                .attr("dy", "0.32em")
+                .style("fill", "#e2e8f0")
+                .text(d => d);
+        }
+
+        // Function to update state data display
+        function updateStateData() {
+            const stateCode = d3.select("#state-select").node().value;
+            const stateData = data.states[stateCode];
+
+            d3.select("#state-registered").text(stateData.registered.toLocaleString());
+            d3.select("#state-appeared").text(stateData.appeared.toLocaleString());
+            d3.select("#state-qualified").text(stateData.qualified.toLocaleString());
+
+            // Calculate and display percentages
+            const totalReg = data.total_registered_all_papers;
+            const registeredPerc = (stateData.registered / totalReg) * 100;
+            const appearedPerc = (stateData.appeared / stateData.registered) * 100;
+            const qualifiedPerc = (stateData.qualified / stateData.appeared) * 100;
+
+            d3.select("#state-registered-perc").text(registeredPerc.toFixed(2) + "%");
+            d3.select("#state-appeared-perc").text(appearedPerc.toFixed(2) + "%");
+            d3.select("#state-qualified-perc").text(qualifiedPerc.toFixed(2) + "%");
+        }
+        
+        // Interactive Marks Distribution Chart
+        function createInteractiveMarksChart(data, elementId, minVal) {
+            d3.select(`#${elementId}`).selectAll("*").remove(); // Clear previous chart
+            
+            const filteredData = data.filter(d => d.min >= minVal);
+            
+            if (filteredData.length === 0) {
+                d3.select(`#${elementId}`).append("div")
+                    .attr("class", "flex items-center justify-center h-full")
+                    .html("<p class='text-gray-400'>No data available for this range.</p>");
+                return;
+            }
+
+            const margin = {top: 20, right: 30, bottom: 60, left: 60};
+            const width = d3.select(`#${elementId}`).node().clientWidth - margin.left - margin.right;
+            const height = d3.select(`#${elementId}`).node().clientHeight - margin.top - margin.bottom;
+            
+            const x = d3.scaleBand()
+                .domain(filteredData.map(d => d.range))
+                .range([0, width])
+                .padding(0.1);
+            
+            const y = d3.scaleLinear()
+                .domain([0, d3.max(filteredData, d => d.count) * 1.1])
+                .nice()
+                .range([height, 0]);
+            
+            const svg = d3.select(`#${elementId}`)
+                .append("svg")
+                .attr("width", width + margin.left + margin.right)
+                .attr("height", height + margin.top + margin.bottom)
+                .append("g")
+                .attr("transform", `translate(${margin.left},${margin.top})`);
+            
+            // X axis
+            svg.append("g")
+                .attr("transform", `translate(0,${height})`)
+                .call(d3.axisBottom(x).tickSizeOuter(0))
+                .selectAll("text")
+                .style("fill", "#a0aec0")
+                .style("font-size", "0.875rem")
+                .style("text-anchor", "middle");
+            
+            // Y axis
+            svg.append("g")
+                .call(d3.axisLeft(y).tickFormat(d3.format(".2s")))
+                .selectAll("text")
+                .style("fill", "#a0aec0")
+                .style("font-size", "0.875rem");
+            
+            // Bars
+            svg.selectAll(".bar")
+                .data(filteredData)
+                .enter().append("rect")
+                .attr("class", "bar")
+                .attr("x", d => x(d.range))
+                .attr("y", d => y(d.count))
+                .attr("width", x.bandwidth())
+                .attr("height", d => height - y(d.count))
+                .attr("fill", "#38b2ac")
+                .style("transition", "fill 0.2s ease")
+                .on("mouseover", (event, d) => {
+                    d3.select(event.currentTarget).attr("fill", d3.rgb("#38b2ac").brighter(0.5));
+                    tooltip.style("opacity", 1)
+                        .html(`<strong>Marks: ${d.range}</strong><br>Count: ${d.count.toLocaleString()}`);
+                })
+                .on("mousemove", (event) => {
+                    tooltip.style("left", (event.pageX + 10) + "px")
+                        .style("top", (event.pageY - 20) + "px");
+                })
+                .on("mouseout", (event) => {
+                    d3.select(event.currentTarget).attr("fill", "#38b2ac");
+                    tooltip.style("opacity", 0);
+                });
+        }
+
+        // Initial rendering of all charts on page load
+        window.onload = function() {
+            createDonutChart(participationData, 'donut-chart');
+            createBarChart(data.category, 'category-bar-chart', 'category', 'category');
+            createBarChart(data.gender, 'gender-bar-chart', 'gender', 'gender');
+            
+            // New state-wise graphs
+            createRegisteredBarChart(stateRegisteredShare, 'state-registered-share-chart', 'Share of Total Registrations');
+            createPercentageBarChart(stateAppearedPerc, 'state-appeared-perc-chart', 'Appeared Percentage');
+            createPercentageBarChart(stateQualifiedPerc, 'state-qualified-perc-chart', 'Qualified Percentage');
+            createTrendLineChart(trendData, 'trend-line-chart');
+            
+            // Interactive marks distribution
+            const minSlider = d3.select("#marks-slider-min");
+            
+            function updateInteractiveChart() {
+                const minVal = parseInt(minSlider.node().value);
+                d3.select("#min-marks-value").text(minVal);
+                createInteractiveMarksChart(interactiveMarksData, 'interactive-marks-chart', minVal);
+            }
+            
+            minSlider.on("input", updateInteractiveChart);
+
+            // Interactive marks trend chart
+            const trendMinSlider = d3.select("#trend-slider-min");
+            function updateInteractiveTrendChart() {
+                const minVal = parseInt(trendMinSlider.node().value);
+                d3.select("#trend-min-marks-value").text(minVal);
+                createInteractiveMarksTrendChart(marksTrendData, 'marks-trend-chart', minVal);
+            }
+            trendMinSlider.on("input", updateInteractiveTrendChart);
+
+            // Initialize state data display
+            updateStateData();
+
+            // Add event listener for state dropdown
+            d3.select("#state-select").on("change", updateStateData);
+
+            // Handle window resize to make charts responsive
+            window.addEventListener('resize', () => {
+                d3.selectAll('svg').remove();
+                createDonutChart(participationData, 'donut-chart');
+                createBarChart(data.category, 'category-bar-chart', 'category', 'category');
+                createBarChart(data.gender, 'gender-bar-chart', 'gender', 'gender');
+                
+                createRegisteredBarChart(stateRegisteredShare, 'state-registered-share-chart', 'Share of Total Registrations');
+                createPercentageBarChart(stateAppearedPerc, 'state-appeared-perc-chart', 'Appeared Percentage');
+                createPercentageBarChart(stateQualifiedPerc, 'state-qualified-perc-chart', 'Qualified Percentage');
+                createTrendLineChart(trendData, 'trend-line-chart');
+                
+                updateInteractiveChart();
+                updateInteractiveTrendChart();
+            });
+
+            // Initial call for interactive charts
+            updateInteractiveChart();
+            updateInteractiveTrendChart();
+        };
+        
+        // Interactive Marks Distribution Chart
+        function createInteractiveMarksChart(data, elementId, minVal) {
+            d3.select(`#${elementId}`).selectAll("*").remove(); // Clear previous chart
+            
+            const filteredData = data.filter(d => d.min >= minVal);
+
+            if (filteredData.length === 0) {
+                d3.select(`#${elementId}`).append("div")
+                    .attr("class", "flex items-center justify-center h-full")
+                    .html("<p class='text-gray-400'>No data available for this range.</p>");
+                return;
+            }
+
+            const margin = {top: 20, right: 30, bottom: 60, left: 60};
+            const width = d3.select(`#${elementId}`).node().clientWidth - margin.left - margin.right;
+            const height = d3.select(`#${elementId}`).node().clientHeight - margin.top - margin.bottom;
+            
+            const x = d3.scaleBand()
+                .domain(filteredData.map(d => d.range))
+                .range([0, width])
+                .padding(0.1);
+            
+            const y = d3.scaleLinear()
+                .domain([0, d3.max(filteredData, d => d.count) * 1.1])
+                .nice()
+                .range([height, 0]);
+            
+            const svg = d3.select(`#${elementId}`)
+                .append("svg")
+                .attr("width", width + margin.left + margin.right)
+                .attr("height", height + margin.top + margin.bottom)
+                .append("g")
+                .attr("transform", `translate(${margin.left},${margin.top})`);
+            
+            // X axis
+            svg.append("g")
+                .attr("transform", `translate(0,${height})`)
+                .call(d3.axisBottom(x).tickSizeOuter(0))
+                .selectAll("text")
+                .style("fill", "#a0aec0")
+                .style("font-size", "0.875rem")
+                .style("text-anchor", "middle");
+            
+            // Y axis
+            svg.append("g")
+                .call(d3.axisLeft(y).tickFormat(d3.format(".2s")))
+                .selectAll("text")
+                .style("fill", "#a0aec0")
+                .style("font-size", "0.875rem");
+            
+            // Bars
+            svg.selectAll(".bar")
+                .data(filteredData)
+                .enter().append("rect")
+                .attr("class", "bar")
+                .attr("x", d => x(d.range))
+                .attr("y", d => y(d.count))
+                .attr("width", x.bandwidth())
+                .attr("height", d => height - y(d.count))
+                .attr("fill", "#38b2ac")
+                .style("transition", "fill 0.2s ease")
+                .on("mouseover", (event, d) => {
+                    d3.select(event.currentTarget).attr("fill", d3.rgb("#38b2ac").brighter(0.5));
+                    tooltip.style("opacity", 1)
+                        .html(`<strong>Marks: ${d.range}</strong><br>Count: ${d.count.toLocaleString()}`);
+                })
+                .on("mousemove", (event) => {
+                    tooltip.style("left", (event.pageX + 10) + "px")
+                        .style("top", (event.pageY - 20) + "px");
+                })
+                .on("mouseout", (event) => {
+                    d3.select(event.currentTarget).attr("fill", "#38b2ac");
+                    tooltip.style("opacity", 0);
+                });
+        }
+    </script>
+</body>
+</html>
